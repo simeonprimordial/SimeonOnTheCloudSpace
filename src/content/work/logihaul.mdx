@@ -1,0 +1,59 @@
+---
+title: "LogiHaul reference architecture"
+dek: "A logistics platform designed around a 50× demand spike, with each workload assigned to the scaling and data model that fits it."
+result: "A six-layer AWS architecture for 5,000 drivers across 36 states, with multi-AZ resilience and cross-region S3 replication."
+description: "A six-layer AWS logistics architecture designed for a 50x demand spike, multi-AZ resilience, mixed data paths, and cross-region S3 replication."
+kind: "Architecture · Resilience"
+data: documented
+dataNote: "The architecture was designed and documented as a graded AWS capstone. A persistent public runtime is not maintained because the complete environment carries ongoing cloud cost."
+stack: [VPC, Application Load Balancer, Auto Scaling, DynamoDB, Lambda, SQS, RDS MySQL, ElastiCache, S3, CloudWatch]
+repo: https://github.com/simeonprimordial/logihaul-reference-architecture
+order: 2
+accent: tangerine
+roles: ["cloud", "support"]
+stats:
+  - {"value": 50, "label": "peak traffic multiplier in the design scenario", "suffix": "×"}
+  - {"value": 6, "label": "architecture layers"}
+  - {"value": 2, "label": "AWS regions for S3 data"}
+  - {"value": 36, "label": "states in the operating scenario"}
+pipeline:
+  - {"name": "Edge", "detail": "Public entry and routing sit in front of the web tier, with health checks deciding which instances receive traffic."}
+  - {"name": "Compute", "detail": "The load-balanced Auto Scaling web tier spans Availability Zones and replaces unhealthy instances."}
+  - {"name": "Orders", "detail": "DynamoDB and Lambda take the spike-sensitive order path so a promotional burst does not land on the relational database."}
+  - {"name": "Records", "detail": "RDS MySQL Multi-AZ holds driver and billing data that needs relational integrity and managed failover."}
+  - {"name": "Notifications", "detail": "SQS decouples order confirmation from email and SMS so a slow downstream service does not block the user-facing request."}
+  - {"name": "Recovery", "detail": "S3 objects in af-south-1 replicate to eu-west-1, giving reports and operational evidence a second regional copy."}
+---
+import Figure from "../../components/Figure.astro";
+
+## The problem
+
+LogiHaul needed to support 5,000 drivers across 36 states, absorb unpredictable traffic during promotions or flood events, survive an Availability Zone failure, and keep delivery confirmation responsive. Scaling every subsystem the same way would have been simpler to draw and worse to operate.
+
+The spike lands on order intake. Billing and driver records do not see the same write pattern. Treating them as one database problem would have put the promotional burst on the least elastic path.
+
+## The design
+
+I translated the scenario into six infrastructure layers and explicit service boundaries: edge, compute, storage, relational data, event processing, and observability. Public and private subnets span multiple Availability Zones. Application, database, and cache tiers stay off the public path.
+
+**DynamoDB for spike-sensitive order intake.** The 50× promotional spike lands on the most elastic request path, avoiding a relational bottleneck for high-volume order writes.
+
+**RDS MySQL Multi-AZ for relational records.** Driver and billing data remains relational and receives managed failover, without paying an Aurora baseline for a workload that is not the primary spike path.
+
+**SQS between request and notification processing.** The queue absorbs bursts and decouples user-facing requests from email and SMS delivery.
+
+**Cross-region S3 replication.** Primary objects in af-south-1 replicate to eu-west-1 so reports and operational evidence have a separate regional recovery copy.
+
+<Figure src="img/work/logihaul/architecture.png" width={1600} height={1000}
+  alt="LogiHaul six-layer AWS reference architecture diagram."
+  caption="<b>Six workload layers.</b> Edge, compute, storage, relational data, event processing, and observability are shown as separate operating concerns." />
+
+## Security and recovery
+
+Private subnets hold the application, database, and cache tiers. IAM roles are scoped to the services they need. Storage is encrypted, bucket access is restricted, and security groups permit only the required service-to-service paths.
+
+Multi-AZ routing and compute placement reduce single-AZ dependency. Auto Scaling replaces unhealthy compute. DynamoDB and Lambda scale independently for the spike path. SQS buffers notification work when downstream processing slows.
+
+## What I took from it
+
+A traffic spike should not force every data store and compute service to use the same scaling model. Private networking improves security and also introduces routing, bootstrap, and dependency-planning work. Architecture evidence is strongest when capacity, cost, security, and recovery are treated as one design problem.

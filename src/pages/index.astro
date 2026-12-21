@@ -1,0 +1,92 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectRows from "../components/ProjectRows.astro";
+import RoleLens from "../components/RoleLens.astro";
+import StackStrip from "../components/StackStrip.astro";
+import Marquee from "../components/Marquee.astro";
+import Portrait from "../components/Portrait.astro";
+import { url } from "../lib/site";
+import { getWork, smaller } from "../lib/work";
+
+const work = (await getWork()).filter((w) => w.data.featured);
+const total = work.length + smaller.length;
+const facts = [
+  { to: 79, label: "automated tests on the CloudDesk multi-tenant backend" },
+  { to: 50, suf: "×", label: "peak traffic scenario designed into the LogiHaul architecture" },
+  { to: 0, label: "long-lived AWS keys used to deploy NovaTech and CloudDesk" },
+  { to: 6, label: "architecture layers in the LogiHaul logistics platform" },
+];
+const fmt = (n: number, d = 0) => n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const steps = [
+  { n: "01", title: "Define the constraints", text: "Traffic, failure domains, cost, and who is allowed to reach what. The architecture follows those limits, not a list of services.", tools: "Requirements · VPC · IAM" },
+  { n: "02", title: "Make it repeatable", text: "Infrastructure in Terraform or SAM, containers in ECR, and delivery through GitHub Actions with short-lived credentials.", tools: "Terraform · Docker · OIDC" },
+  { n: "03", title: "Prove it and write it down", text: "Health checks, tests, dashboards, and a note another engineer can follow, including where the design stops.", tools: "CloudWatch · Tests · Runbooks" },
+];
+---
+<Base head="hero" label="Home">
+  <section class="hero" data-hero>
+    <Portrait class="hero__portrait" />
+    <div class="located">
+      <span class="located__text"><span>Based in</span><span>Nigeria</span><span class="located__time" data-lagos-time>WAT</span></span>
+      <span class="globe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19M4 7h16M4 17h16"/></svg></span>
+    </div>
+    <div class="hero__role">
+      <span class="hero__arrow" aria-hidden="true">↘</span>
+      <p><span class="hero__status"><i aria-hidden="true"></i>Open to roles</span>Cloud infrastructure<br />AWS, Terraform &amp; DevOps</p>
+    </div>
+    <h1 class="sr">Simeon Siaka, cloud infrastructure and DevOps engineer</h1>
+    <Marquee text="Simeon Siaka" class="hero__marquee" />
+  </section>
+
+  <section class="wrap intro" aria-label="Introduction">
+    <p class="intro__big" data-words>I build secure, repeatable AWS infrastructure and delivery systems, with clear architecture, practical automation, and documentation another engineer can follow.</p>
+    <div class="intro__side" data-reveal>
+      <p>AWS, Terraform, Linux and containers most days, with GitHub Actions and OIDC when the change has to ship. The work is judged by whether it stays private, recovers, and can be reproduced. Written down. Honest about where it stops.</p>
+      <a class="round" href={url("about/")} data-magnetic><span>About me</span></a>
+    </div>
+  </section>
+
+  <section class="wrap sec" id="work" aria-labelledby="work-title">
+    <div class="sec__head" data-reveal>
+      <h2 id="work-title" class="label">Recent work</h2>
+      <RoleLens scope="[data-rows='home']" />
+    </div>
+    <ProjectRows work={work} id="home" />
+    <div class="more" data-reveal><a class="pill pill--big" href={url("work/")} data-magnetic><span>All work</span><sup>{total}</sup></a></div>
+  </section>
+
+  <section class="facts-band" aria-label="Numbers from the work">
+    <div class="wrap facts">
+      {facts.map((f) => (
+        <div class="fact" data-reveal>
+          <b data-count={f.to} data-decimals={0} data-prefix="" data-suffix={f.suf ?? ""}>{fmt(f.to)}{f.suf ?? ""}</b>
+          <span>{f.label}</span>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="stack-title">
+    <div class="wrap sec__head" data-reveal>
+      <h2 id="stack-title" class="label">The stack</h2>
+      <p class="sec__note">What the projects on this site are built with.</p>
+    </div>
+    <StackStrip />
+  </section>
+
+  <section class="wrap sec" aria-labelledby="how-title">
+    <div class="sec__head" data-reveal>
+      <h2 id="how-title" class="label">How I work</h2>
+    </div>
+    <ol class="steps">
+      {steps.map((s, i) => (
+        <li class="step" data-reveal style={`--d:${i * 90}ms`}>
+          <span class="step__n">{s.n}</span>
+          <h3>{s.title}</h3>
+          <p>{s.text}</p>
+          <span class="step__tools">{s.tools}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>

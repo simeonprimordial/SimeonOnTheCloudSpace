@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import { person, url } from "../lib/site";
+import { getWork } from "../lib/work";
+import Mark from "../components/Mark.astro";
+
+const work = await getWork();
+---
+<Base title="CV" label="CV" description="CV of Simeon Siaka, cloud infrastructure and DevOps engineer in Nigeria: AWS, Terraform, Linux, containers, and secure CI/CD." ogImage="og/cv.png">
+  <div class="wrap cv-top">
+    <h1 class="cv-title" data-words>Curriculum vitae</h1>
+    <div class="cv-tools" data-reveal>
+      <button type="button" class="pill pill--ink" onclick="window.print()" data-magnetic><span>Print or save as PDF</span></button>
+      <a class="pill" href={`mailto:${person.email}`} data-magnetic><span>Email me</span></a>
+    </div>
+  </div>
+  <div class="wrap"><div class="cv-sheet" data-reveal>
+    <header>
+      <Mark size={36} />
+      <h2 class="cv-name">{person.name}</h2>
+      <p class="sub">Cloud infrastructure &amp; DevOps engineer · {person.location} · open to remote roles</p>
+      <ul class="cv-contact">
+        <li><a href={`mailto:${person.email}`}>{person.email}</a></li>
+        <li><a href={person.linkedin}>linkedin.com/in/simeon-siaka-8a8367312</a></li>
+        <li><a href={person.github}>github.com/simeonprimordial</a></li>
+      </ul>
+    </header>
+
+    <section>
+      <h2>Profile</h2>
+      <p class="cv-profile">
+        Cloud infrastructure engineer focused on AWS, Terraform, Linux, secure CI/CD, and highly available systems.
+        Physics graduate with hands-on work designing, deploying, securing, troubleshooting, and documenting production-oriented cloud architectures.
+      </p>
+    </section>
+
+    <section>
+      <h2>Selected projects</h2>
+      {work.map((w) => (
+        <div class="cv-item">
+          <h3><a href={url(`work/${w.id}/`)}>{w.data.title}</a></h3>
+          <p>{w.data.result}</p>
+        </div>
+      ))}
+    </section>
+
+    <section>
+      <h2>Credentials</h2>
+      <div class="cv-item">
+        <h3>Microsoft Certified: Azure Fundamentals (AZ-900)</h3>
+        <p>Microsoft certification.</p>
+      </div>
+      <div class="cv-item">
+        <h3>AWS Cloud Solutions Architect Professional Certificate</h3>
+        <p>Coursera.</p>
+      </div>
+      <div class="cv-item">
+        <h3>AWS Cloud Support Associate Professional Certificate</h3>
+        <p>Coursera.</p>
+      </div>
+      <div class="cv-item">
+        <h3>Microsoft Cloud Support Associate Professional Certificate</h3>
+        <p>Coursera.</p>
+      </div>
+      <div class="cv-item">
+        <h3>IBM Applied DevOps Engineering Professional Certificate</h3>
+        <p>Coursera.</p>
+      </div>
+      <div class="cv-item">
+        <h3>DevOps and Software Engineering Professional Certificate</h3>
+        <p>Coursera.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Skills</h2>
+      <dl class="cv-skills">
+        <dt>Cloud</dt><dd>AWS, VPC, EC2, Auto Scaling, Lambda, API Gateway, S3, CloudFront, RDS, DynamoDB</dd>
+        <dt>Delivery</dt><dd>Terraform, AWS SAM, Docker, Amazon ECR, GitHub Actions, Linux, Bash</dd>
+        <dt>Security</dt><dd>IAM, OIDC, Cognito, Secrets Manager, private networking</dd>
+        <dt>Operations</dt><dd>CloudWatch, health checks, runbooks, architecture diagrams</dd>
+        <dt>Languages</dt><dd>Python, SQL, Bash</dd>
+      </dl>
+    </section>
+
+    <section>
+      <h2>Education</h2>
+      <p class="cv-profile">BSc Physics. Structured practice through the AWS 80 Projects Challenge.</p>
+    </section>
+  </div></div>
+</Base>

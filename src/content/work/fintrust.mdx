@@ -1,0 +1,57 @@
+---
+title: "FinTrust customer portal"
+dek: "A containerized three-tier portal with repeatable infrastructure, private application and database layers, and managed credentials."
+result: "Terraform, Docker, ECR, an Application Load Balancer, Auto Scaling, RDS, and Secrets Manager in one documented delivery path, with no hardcoded runtime secrets."
+description: "A containerized three-tier customer portal using Terraform, Docker, ECR, load balancing, Auto Scaling, RDS, and managed secrets."
+kind: "Three-tier · Delivery"
+data: own
+dataNote: "The AWS environment was deployed and verified during the project. It is not kept permanently online so the portfolio does not require continuous EC2, load balancer, and database spend."
+stack: [Terraform, Docker, Amazon ECR, Application Load Balancer, Auto Scaling, Amazon RDS, Secrets Manager, IAM, GitHub Actions]
+repo: https://github.com/simeonprimordial/fintrust-customer-portal
+order: 3
+accent: emerald
+roles: ["cloud", "devops", "security"]
+stats:
+  - {"value": 3, "label": "application tiers"}
+  - {"value": 0, "label": "hardcoded runtime secrets"}
+  - {"value": 3, "label": "code types checked in CI"}
+  - {"value": 1, "label": "internet-facing load balancer"}
+pipeline:
+  - {"name": "Image", "detail": "The Flask workload is built as a container image and published to Amazon ECR."}
+  - {"name": "Network", "detail": "Terraform defines the VPC, subnets, security groups, and the public load balancer path."}
+  - {"name": "Compute", "detail": "A launch template bootstraps instances in an Auto Scaling Group behind the Application Load Balancer."}
+  - {"name": "Data", "detail": "RDS stays on a private path. Only the load balancer is internet-facing."}
+  - {"name": "Secrets", "detail": "The instance role retrieves database credentials from Secrets Manager at startup and writes a protected runtime environment file."}
+  - {"name": "Checks", "detail": "CI validates Terraform, Bash, and Python before changes are accepted."}
+---
+import Figure from "../../components/Figure.astro";
+
+## The problem
+
+FinTrust needed a repeatable way to deploy a web application, route traffic safely, replace unhealthy instances, isolate the database, and remove sensitive credentials from source-controlled configuration.
+
+The first version of a portal often works from the console and a `.env` file. That is enough to demo and not enough to hand to another engineer.
+
+## The design
+
+**Terraform for repeatability.** Infrastructure is reviewed and reproduced from code instead of depending on undocumented console configuration.
+
+**Private application and database layers.** Only the load balancer is internet-facing. Compute and RDS remain on internal network paths.
+
+**RDS-managed credentials.** Database credentials are managed through AWS Secrets Manager and retrieved through the EC2 role, instead of being embedded in Terraform variables or user data.
+
+**Auto Scaling behind the ALB.** Health-aware routing and instance replacement keep traffic on healthy targets and let the compute tier expand independently.
+
+<Figure src="img/work/fintrust/architecture.png" width={1600} height={1000}
+  alt="FinTrust three-tier architecture diagram."
+  caption="<b>Public edge, private runtime.</b> The load balancer accepts traffic while containers and RDS remain on internal network paths." />
+
+## Security work that showed up during the build
+
+Hardcoded database and application secrets were removed from tracked configuration. `secretsmanager:GetSecretValue` was restricted to the required secret ARNs. The generated environment file was given root-only permissions. `.env`, Terraform state, and real tfvars files were excluded from Git.
+
+A secret removed from the latest commit can still exist in Git history and must be rotated. Bootstrap scripts are part of the security boundary because they handle credentials and application configuration.
+
+## What I took from it
+
+Infrastructure quality improves when Terraform, Bash, and application code are validated together. A container image in ECR gives the application a consistent artifact. Managed RDS reduces database administration. The environment was verified, then taken down, because a portfolio should not require continuous compute and database spend.

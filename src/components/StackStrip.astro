@@ -1,0 +1,24 @@
+---
+import { glyphs, stackText } from "../lib/stack";
+const a = stackText.slice(0, 6);
+const b = stackText.slice(6);
+const rows = [{ items: a, dir: "left" }, { items: b, dir: "right" }];
+---
+<div class="stack" data-stack>
+  {rows.map((r) => (
+    <div class="stack__row" data-dir={r.dir}>
+      <div class="stack__track" data-stack-track>
+        {[0, 1, 2].map((k) => (
+          <ul class="stack__set" aria-hidden={k > 0 ? "true" : undefined}>
+            {r.items.map((name) => (
+              <li class="tile">
+                <span class="tile__icon tile__icon--type" aria-hidden="true">{glyphs[name] ?? name}</span>
+                <span class="tile__name">{name}</span>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

@@ -1,0 +1,13 @@
+---
+import { roleLens } from "../lib/site";
+interface Props { scope: string; noun?: string }
+const { scope, noun = "projects" } = Astro.props;
+---
+<div class="lens" data-lens={scope} data-noun={noun}>
+  <div class="lens__group" role="group" aria-label="Filter by the role you are hiring for">
+    {roleLens.map((r, i) => (
+      <button type="button" class="pill" data-role={r.key} aria-pressed={i === 0 ? "true" : "false"}><span>{r.label}</span></button>
+    ))}
+  </div>
+  <span class="lens__count" aria-live="polite" data-lens-count></span>
+</div>

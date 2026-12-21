@@ -1,0 +1,18 @@
+---
+import { url } from "../lib/site";
+import { covers } from "../lib/covers";
+interface Props { id: string; big?: boolean }
+const { id, big = false } = Astro.props;
+const c = covers[id];
+---
+{c ? (
+  <div class:list={["cover", { "cover--big": big }]} style={`--tint:${c.tint}`}>
+    <img src={url(c.src)} alt={c.alt} loading={big ? "eager" : "lazy"} decoding="async" />
+  </div>
+) : (
+  <div class:list={["cover cover--ledger", { "cover--big": big }]} role="img" aria-label="Project metrics">
+    <dl>
+      <div><dt>Case study</dt><dd>{id}</dd></div>
+    </dl>
+  </div>
+)}

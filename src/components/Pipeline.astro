@@ -1,0 +1,20 @@
+---
+interface Props { stages: { name: string; detail: string }[]; id: string }
+const { stages, id } = Astro.props;
+---
+<section class="flow" data-flow data-reveal aria-labelledby={`${id}-flow`}>
+  <div class="flow__head">
+    <h2 id={`${id}-flow`}>How it is put together</h2>
+    <p>Select a stage to see what happens there.</p>
+  </div>
+  <ol class="flow__steps">
+    {stages.map((s, i) => (
+      <li><button type="button" aria-pressed={i === 0 ? "true" : "false"} data-name={s.name} data-detail={s.detail} data-step={String(i + 1).padStart(2, "0")} aria-controls={`${id}-panel`}><span class="node" aria-hidden="true"></span><span class="step-n">{String(i + 1).padStart(2, "0")}</span><span class="step-name">{s.name}</span></button></li>
+    ))}
+  </ol>
+  <div class="flow__panel" id={`${id}-panel`} aria-live="polite">
+    <span class="flow__idx" data-flow-idx>01 / {String(stages.length).padStart(2, "0")}</span>
+    <b data-flow-name>{stages[0].name}</b>
+    <p data-flow-detail>{stages[0].detail}</p>
+  </div>
+</section>

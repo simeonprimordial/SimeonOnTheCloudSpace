@@ -1,0 +1,66 @@
+---
+title: "CloudDesk multi-tenant SaaS"
+dek: "A serverless backend where one user can belong to more than one organisation, and a tenant identifier is never trusted on its own."
+result: "79 automated tests, 10 API endpoints, and three tenant roles, deployed with GitHub OIDC and no long-lived AWS keys."
+description: "A production-inspired multi-tenant SaaS backend on AWS with Cognito, tenant RBAC, private PostgreSQL, automated tests, OIDC deployment, and CloudWatch."
+kind: "Serverless · Multi-tenant"
+data: own
+dataNote: "CloudDesk was deployed and verified as a development environment. The AWS resources are not kept permanently online because PostgreSQL, networking, and monitoring would create ongoing cost."
+stack: [AWS SAM, Lambda, API Gateway, Cognito, PostgreSQL, Secrets Manager, GitHub Actions, OIDC, CloudWatch]
+repo: https://github.com/simeonprimordial/clouddesk-multi-tenant-saas
+order: 1
+accent: cobalt
+roles: ["cloud", "devops", "security"]
+stats:
+  - {"value": 79, "label": "passing automated tests"}
+  - {"value": 10, "label": "implemented API endpoints"}
+  - {"value": 3, "label": "tenant roles enforced"}
+  - {"value": 0, "label": "long-lived AWS deployment keys"}
+pipeline:
+  - {"name": "Identity", "detail": "Cognito owns credentials and token issuance. PostgreSQL stores the CloudDesk user, tenant ownership, memberships, and tenant-specific roles."}
+  - {"name": "API", "detail": "API Gateway validates Cognito JWTs before protected Lambda functions run."}
+  - {"name": "Membership", "detail": "Every tenant-scoped operation resolves an active membership from both the requested tenant and the authenticated user."}
+  - {"name": "Guards", "detail": "Shared membership, admin, and owner helpers keep permission rules consistent across handlers."}
+  - {"name": "Data path", "detail": "VPC-enabled Lambda reaches PostgreSQL through security groups and retrieves credentials from Secrets Manager over a private endpoint."}
+  - {"name": "Delivery", "detail": "CI runs formatting, tests, coverage, and SAM validation, then deploys with GitHub OIDC and short-lived AWS credentials."}
+  - {"name": "Operations", "detail": "CloudWatch logs, metrics, alarms, dashboards, and SNS notifications make the running system visible."}
+---
+import Figure from "../../components/Figure.astro";
+
+## The problem
+
+CloudDesk needed one user to belong to multiple organisations without leaking data across tenants. A tenant identifier in a request is not proof of access. Database credentials had to stay out of source control, and another engineer had to be able to deploy and operate the system from the repository.
+
+The failure that matters is quiet: a handler that checks the token, then trusts the tenant id in the path. That is how one customer reads another customer's records.
+
+## The design
+
+**Cognito for identity, PostgreSQL for application users.** Cognito issues tokens. The application database stores the CloudDesk user record, tenant ownership, memberships, and the role that user holds inside each tenant.
+
+**Membership checks on every tenant operation.** Protected operations look up an active membership using both the tenant and the authenticated application user. Soft-deleted memberships keep history without granting access.
+
+**Shared authorization guards.** Membership, admin, and owner helpers sit in one place. Owner safeguards prevent demotion, removal, self-removal, or a tenant left with no owner.
+
+**Private secret and database connectivity.** Lambda reaches PostgreSQL through restricted security-group rules and retrieves credentials through a Secrets Manager interface endpoint, so a NAT Gateway is not required only to read a secret.
+
+<Figure src="img/work/clouddesk/architecture.svg" width={1200} height={720}
+  alt="CloudDesk solution architecture showing API Gateway, Cognito, Lambda, private PostgreSQL, and Secrets Manager."
+  caption="<b>The request path.</b> Identity, API, compute, secrets, and the database are separate operating concerns." />
+
+## What was verified
+
+The development deployment covered health, database connectivity, protected API behaviour, logs, alarms, and dashboard data. Continuous integration runs formatting, linting, unit tests, coverage checks, and AWS SAM validation before a change is treated as deployable.
+
+<Figure src="img/work/clouddesk/deploy.png" width={1400} height={800}
+  alt="GitHub Actions run showing a successful CloudDesk deployment."
+  caption="<b>Keyless delivery.</b> The workflow exchanges a GitHub OIDC token for short-lived AWS credentials." />
+
+<Figure src="img/work/clouddesk/cloudwatch.png" width={1400} height={800}
+  alt="CloudWatch dashboard for the CloudDesk backend."
+  caption="<b>Operational evidence.</b> Metrics and alarms sit with the deployment, not in a later afterthought." />
+
+## What I took from it
+
+Multi-tenancy is an authorization boundary, not only a database relationship. Central permission helpers make the security rules easier to review and test. Private networking has to account for both database traffic and the managed services a Lambda function depends on.
+
+A production-minded project includes tests, deployment identity, observability, runbooks, and a cost decision alongside the application code. Keeping the environment online after verification was the cost decision: the repository, diagrams, and screenshots remain; the database does not.

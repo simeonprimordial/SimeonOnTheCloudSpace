@@ -1,0 +1,12 @@
+---
+import { url } from "../lib/site";
+interface Props { src: string; alt: string; width: number; height: number; caption?: string }
+const { src, alt, width, height, caption } = Astro.props;
+---
+<figure class="chart" data-reveal>
+  <button type="button" class="zoom" data-zoom={url(src)} data-alt={alt} aria-label={`Enlarge image: ${alt}`}>
+    <img src={url(src)} alt={alt} width={width} height={height} loading="lazy" decoding="async" />
+    <span class="zoom__hint" aria-hidden="true">Enlarge</span>
+  </button>
+  {caption && <figcaption set:html={caption} />}
+</figure>

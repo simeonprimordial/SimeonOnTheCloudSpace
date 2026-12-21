@@ -1,0 +1,54 @@
+---
+title: "NovaTech serverless website"
+dek: "A private-origin static website delivered through CloudFront and deployed from GitHub without storing long-lived AWS credentials."
+result: "CloudFront in front of a private S3 origin, with GitHub Actions OIDC and zero long-lived AWS access keys."
+description: "A private S3 origin delivered through CloudFront, with GitHub Actions OIDC, least-privilege IAM, and automated cache invalidation."
+kind: "Serverless · Delivery"
+data: own
+dataNote: "The CloudFront deployment was verified during implementation. The case study focuses on the delivery and identity design rather than promising a permanent demo endpoint."
+stack: [Amazon S3, CloudFront, Origin Access Control, GitHub Actions, OpenID Connect, AWS STS, IAM]
+repo: https://github.com/simeonprimordial/novatech-serverless-website
+order: 4
+accent: butter
+roles: ["devops", "security", "cloud"]
+stats:
+  - {"value": 0, "label": "long-lived AWS keys"}
+  - {"value": 1, "label": "private S3 origin"}
+  - {"value": 3, "label": "automated delivery stages"}
+  - {"value": 1, "label": "CloudFront distribution in front of the origin"}
+pipeline:
+  - {"name": "Validate", "detail": "A push to main runs site validation in GitHub Actions before anything is published."}
+  - {"name": "Identity", "detail": "The workflow requests a GitHub OIDC token and assumes an AWS role with short-lived credentials."}
+  - {"name": "Publish", "detail": "Approved files are synchronized to the private S3 bucket."}
+  - {"name": "Edge", "detail": "CloudFront serves the site over HTTPS and reaches S3 through Origin Access Control."}
+  - {"name": "Refresh", "detail": "A cache invalidation runs after synchronization so approved updates become visible."}
+---
+import Figure from "../../components/Figure.astro";
+
+## The problem
+
+NovaTech needed global HTTPS delivery for a static site while keeping the S3 origin private and avoiding permanent AWS access keys in GitHub repository secrets.
+
+A public bucket is the short path. It also means anyone who finds the bucket URL can read the objects, and a leaked access key in CI can do more than publish a website.
+
+## The design
+
+**CloudFront in front of a private S3 origin.** Users receive global HTTPS delivery without granting public read access to the storage bucket.
+
+**Origin Access Control.** CloudFront signs requests to S3 and becomes the intended access path for website objects.
+
+**GitHub Actions OIDC.** The workflow exchanges GitHub identity for short-lived AWS credentials. The IAM trust policy limits which repository and branch can assume the role. The permissions policy scopes S3 and CloudFront actions to the deployment resources.
+
+**Cache invalidation after synchronization.** The workflow explicitly refreshes CloudFront so approved site updates become visible after deployment.
+
+<Figure src="img/work/novatech/architecture.png" width={1600} height={1000}
+  alt="NovaTech CloudFront and private S3 architecture diagram."
+  caption="<b>Request path.</b> End users never need direct public bucket access. CloudFront signs the origin request through OAC." />
+
+## Delivery
+
+A change lands on main. GitHub Actions validates the site, requests an OIDC token, assumes the deployment role, synchronizes files to S3, and creates a CloudFront invalidation. The workflow can be rerun from source control without reconstructing manual steps.
+
+## What I took from it
+
+CI/CD identity is part of the architecture, not only a workflow setting. Private origins and edge delivery can coexist without making the S3 bucket public. A deployment is incomplete until cache behaviour and verification are considered.
