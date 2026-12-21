@@ -1,0 +1,9 @@
+---
+interface Props { text: string; class?: string }
+const { text, class: cls = "" } = Astro.props;
+---
+<div class={`marquee ${cls}`} aria-hidden="true">
+  <div class="marquee__track" data-marquee>
+    {[0, 1, 2, 3].map(() => <span>{text}<i>—</i></span>)}
+  </div>
+</div>

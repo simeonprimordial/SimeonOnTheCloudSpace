@@ -1,0 +1,34 @@
+---
+import { url } from "../lib/site";
+import type { Work } from "../lib/work";
+import Cover from "./Cover.astro";
+interface Props { work: Work[]; id: string }
+const { work, id } = Astro.props;
+const fmt = (n: number, dec: number) => n.toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+---
+<div class="rows-wrap" data-rows-wrap>
+  <ul class="rows" data-rows={id}>
+    {work.map((w, i) => {
+      const s = w.data.stats[0];
+      return (
+        <li class="row" data-roles={w.data.roles.join(" ")} data-i={i}>
+          <a href={url(`work/${w.id}/`)}>
+            <span class="row__n">{String(i + 1).padStart(2, "0")}</span>
+            <h3 class="row__title">{w.data.title}</h3>
+            <span class="row__kind">{w.data.kind.replace(" · ", " & ")}</span>
+            <span class="row__stat"><b>{s.prefix}{fmt(s.value, s.decimals)}{s.suffix}</b> {s.label}</span>
+            <span class="row__thumb"><Cover id={w.id} /></span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+  <div class="preview" data-preview aria-hidden="true">
+    <div class="preview__win">
+      <div class="preview__slides" data-slides>
+        {work.map((w) => <div class="preview__slide"><Cover id={w.id} /></div>)}
+      </div>
+    </div>
+    <span class="preview__view">View</span>
+  </div>
+</div>

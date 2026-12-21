@@ -1,0 +1,23 @@
+---
+import { url } from "../../lib/site";
+import { getWork } from "../../lib/work";
+
+export async function getStaticPaths() {
+  const work = await getWork();
+  return work.map((entry) => ({ params: { slug: entry.id } }));
+}
+
+const target = url(`work/${Astro.params.slug}/`);
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={new URL(target, Astro.site)} />
+    <title>Case study · Simeon Siaka</title>
+  </head>
+  <body>
+    <p><a href={target}>Continue to the case study</a></p>
+  </body>
+</html>

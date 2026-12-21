@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://simeonprimordial.github.io/SimeonOnTheCloudSpace/sitemap-index.xml

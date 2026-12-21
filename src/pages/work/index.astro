@@ -1,0 +1,71 @@
+---
+import Base from "../../layouts/Base.astro";
+import ProjectRows from "../../components/ProjectRows.astro";
+import RoleLens from "../../components/RoleLens.astro";
+import Cover from "../../components/Cover.astro";
+import { url } from "../../lib/site";
+import { getWork, smaller, dataLabel } from "../../lib/work";
+
+const work = await getWork();
+const fmt = (n: number, d: number) => n.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+---
+<Base title="Work" label="Work" description="Cloud infrastructure case studies by Simeon Siaka: multi-tenant SaaS, logistics architecture, a three-tier portal, and keyless static delivery." ogImage="og/work.png">
+  <header class="wrap page-hero">
+    <h1 data-words>Things I've built, and how they hold up.</h1>
+    <p class="page-hero__lede" data-reveal>
+      Each case study records the constraint, the architecture, the security choices, and the evidence.
+      Live AWS environments are not kept permanently online, because load balancers, databases, and compute would create ongoing cost. The repositories and diagrams stay.
+    </p>
+  </header>
+
+  <section class="wrap sec sec--tight" aria-label="Case studies">
+    <div class="sec__head sec__head--tools" data-reveal>
+      <RoleLens scope="#work-list" />
+      <div class="view-toggle" role="group" aria-label="Layout">
+        <button type="button" class="round round--sm" data-view="list" aria-pressed="true" aria-label="Show as a list">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>
+        </button>
+        <button type="button" class="round round--sm" data-view="grid" aria-pressed="false" aria-label="Show as a grid">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1" fill="currentColor"/><rect x="11" y="3" width="6" height="6" rx="1" fill="currentColor"/><rect x="3" y="11" width="6" height="6" rx="1" fill="currentColor"/><rect x="11" y="11" width="6" height="6" rx="1" fill="currentColor"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="work-list" data-view-root="list">
+      <div class="view view--list"><ProjectRows work={work} id="work" /></div>
+      <ul class="view view--grid tiles">
+        {work.map((w, i) => {
+          const s = w.data.stats[0];
+          return (
+            <li class="ptile" data-roles={w.data.roles.join(" ")} data-reveal style={`--d:${(i % 2) * 90}ms`}>
+              <a href={url(`work/${w.id}/`)}>
+                <Cover id={w.id} />
+                <h3>{w.data.title}</h3>
+                <p class="ptile__meta"><span>{w.data.kind.replace(" · ", " & ")}</span><span>{dataLabel[w.data.data]}</span></p>
+                <p class="ptile__stat"><b>{s.prefix}{fmt(s.value, s.decimals)}{s.suffix}</b> {s.label}</p>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="earlier">
+    <div class="sec__head" data-reveal>
+      <h2 id="earlier" class="label">Earlier projects</h2>
+      <p class="sec__note">Smaller builds from the AWS path. Code and notes, without a full case study here.</p>
+    </div>
+    <ul class="earlier">
+      {smaller.map((s) => (
+        <li data-roles={s.roles.join(" ")} data-reveal>
+          <a href={s.repo}>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <span class="earlier__stack">{s.stack}</span>
+            <span class="earlier__go" aria-hidden="true">↗</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

@@ -1,0 +1,80 @@
+---
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import Pipeline from "../../components/Pipeline.astro";
+import Cover from "../../components/Cover.astro";
+import { url, roleLens } from "../../lib/site";
+import { getWork, dataLabel } from "../../lib/work";
+
+export async function getStaticPaths() {
+  const work = await getWork();
+  return work.map((entry, i) => ({
+    params: { slug: entry.id },
+    props: { entry, index: i, total: work.length, next: work[(i + 1) % work.length] },
+  }));
+}
+
+const { entry, index, total, next } = Astro.props;
+const { Content, headings } = await render(entry);
+const d = entry.data;
+const repoName = d.repo.replace("https://github.com/", "");
+const fmt = (n: number, dec: number) => n.toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const roleNames = d.roles.map((r) => roleLens.find((x) => x.key === r)?.label).filter(Boolean);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={d.title} label={d.title} description={d.description} ogImage={`og/${entry.id}.png`} type="article" progress>
+  <article>
+    <header class="wrap case-hero">
+      <a class="back ul" href={url("work/")}>← All work</a>
+      <h1 data-words>{d.title}</h1>
+      <div class="case-hero__row">
+        <p class="case-hero__dek" data-reveal>{d.dek}</p>
+        <a class="round round--teal" href={d.repo} data-magnetic><span>Code ↗</span></a>
+      </div>
+      <dl class="meta" data-reveal>
+        <div><dt>Case</dt><dd>{String(index + 1).padStart(2, "0")} of {String(total).padStart(2, "0")} · {d.kind.replace(" · ", " & ")}</dd></div>
+        <div><dt>Status</dt><dd>{dataLabel[d.data]}</dd></div>
+        <div><dt>Stack</dt><dd>{d.stack.join(", ")}</dd></div>
+        <div><dt>Repository</dt><dd><a class="ul" href={d.repo}>{repoName}</a></dd></div>
+      </dl>
+    </header>
+
+    <div class="showcase" data-reveal>
+      <div class="wrap"><Cover id={entry.id} big /></div>
+    </div>
+
+    <div class="wrap">
+      <p class="data-note" data-reveal><b>{dataLabel[d.data]}.</b> {d.dataNote}</p>
+      <div class="stats">
+        {d.stats.map((s, i) => (
+          <div class="stat" data-reveal style={`--d:${i * 80}ms`}>
+            <b data-count={s.value} data-decimals={s.decimals} data-prefix={s.prefix} data-suffix={s.suffix}>{s.prefix}{fmt(s.value, s.decimals)}{s.suffix}</b>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </div>
+
+      <Pipeline stages={d.pipeline} id={entry.id} />
+
+      <div class="case-layout">
+        <nav class="toc" aria-label="On this page" data-toc>
+          <p class="toc__h">On this page</p>
+          <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          <p class="toc__h">Useful for</p>
+          <ul class="toc__roles">{roleNames.map((r) => <li>{r}</li>)}</ul>
+        </nav>
+        <div class="prose">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <nav class="next-case" aria-label="Next case study">
+      <a href={url(`work/${next.id}/`)} class="wrap">
+        <small>Next case</small>
+        <b>{next.data.title}</b>
+        <span class="next-case__thumb"><Cover id={next.id} /></span>
+      </a>
+    </nav>
+  </article>
+</Base>

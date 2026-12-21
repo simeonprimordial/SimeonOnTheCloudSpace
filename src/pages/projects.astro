@@ -1,0 +1,16 @@
+---
+import { url } from "../lib/site";
+const target = url("work/");
+---
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <link rel="canonical" href={new URL(target, Astro.site)} />
+    <title>Work · Simeon Siaka</title>
+  </head>
+  <body>
+    <p><a href={target}>Continue to work</a></p>
+  </body>
+</html>

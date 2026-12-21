@@ -1,0 +1,105 @@
+---
+import Base from "../layouts/Base.astro";
+import Portrait from "../components/Portrait.astro";
+import StackStrip from "../components/StackStrip.astro";
+import { url } from "../lib/site";
+
+const stages = [
+  { name: "AWS foundations", what: "Stage 01", text: "IAM, VPCs, public and private subnets, routing, EC2, storage, and Linux administration through focused labs and small deployments." },
+  { name: "Infrastructure as code", what: "Stage 02", text: "Repeatable infrastructure in Terraform, combined with load balancing, health checks, launch templates, and Auto Scaling." },
+  { name: "Containers and delivery", what: "Stage 03", text: "Docker, ECR, GitHub Actions, OIDC, managed secrets, and validation so application and infrastructure changes can ship with less credential risk." },
+  { name: "Multi-tenant SaaS", what: "Stage 04", text: "Cognito identity, tenant-level RBAC, Lambda, PostgreSQL, automated testing, keyless deployment, and CloudWatch observability." },
+];
+const credentials = [
+  { name: "Azure Fundamentals", what: "AZ-900", text: "Microsoft Certified: Azure Fundamentals.", link: { href: "https://learn.microsoft.com/api/credentials/share/en-us/simeonsiaka-3989/1730903EA8456D7?sharingId=260905CFA4591FAD", label: "View credential" } },
+  { name: "AWS Cloud Solutions Architect", what: "Coursera", text: "Professional certificate covering AWS architecture, networking, and resilient design." },
+  { name: "AWS Cloud Support Associate", what: "Coursera", text: "Professional certificate covering troubleshooting, operations, and customer-facing cloud support." },
+  { name: "Microsoft Cloud Support Associate", what: "Coursera", text: "Professional certificate covering Microsoft cloud support and operations." },
+  { name: "IBM Applied DevOps Engineering", what: "Coursera", text: "Professional certificate covering DevOps practices, automation, and delivery." },
+  { name: "DevOps and Software Engineering", what: "Coursera", text: "Professional certificate covering software engineering and DevOps foundations." },
+];
+const skills = [
+  { group: "Cloud architecture", items: "AWS networking, load balancing, Auto Scaling, serverless paths, and failure-domain design across Availability Zones and regions." },
+  { group: "Delivery", items: "Terraform, AWS SAM, Docker, Amazon ECR, GitHub Actions, Linux, and Bash." },
+  { group: "Security", items: "IAM, OIDC, private networking, Secrets Manager, least privilege, and keeping long-lived keys out of pipelines." },
+  { group: "Operations", items: "CloudWatch logs, metrics, alarms, dashboards, health checks, and runbooks another engineer can follow." },
+  { group: "Applications", items: "Python, Flask, Lambda, API Gateway, Cognito, PostgreSQL, and tenant-aware authorization." },
+  { group: "Working", items: "Writing the constraint, the trade-off, and the evidence down so the next person does not have to reconstruct it." },
+];
+---
+<Base title="About" label="About" description="About Simeon Siaka, a cloud infrastructure and DevOps engineer in Nigeria building AWS systems with Terraform, Linux, containers, and secure CI/CD." ogImage="og/about.png">
+  <header class="wrap page-hero">
+    <h1 data-words>I'm Simeon. I build the infrastructure so it can be trusted.</h1>
+  </header>
+
+  <section class="wrap about">
+    <div class="about__side" data-reveal>
+      <Portrait class="about__portrait" />
+      <dl class="glance">
+        <div><dt>Role</dt><dd>Cloud &amp; DevOps</dd></div>
+        <div><dt>Based in</dt><dd>Nigeria</dd></div>
+        <div><dt>Open to</dt><dd>Remote roles</dd></div>
+        <div><dt>Degree</dt><dd>BSc Physics</dd></div>
+      </dl>
+    </div>
+    <div class="about__body">
+      <p class="about__lead" data-reveal>
+        I'm a cloud infrastructure engineer in Nigeria. My degree is in physics, and the habit it leaves you with,
+        not trusting a result until you know how it was produced, turns out to be most of the job.
+      </p>
+      <p data-reveal>
+        These days I work with AWS, Terraform, Linux, Docker, and GitHub Actions, building the networks, compute, identity, and delivery paths that sit under an application.
+      </p>
+      <p data-reveal>
+        The work I care about is operational: private subnets, least-privilege roles, health checks, and a deployment that does not depend on a long-lived access key sitting in a repository secret.
+        The <a class="ul" href={url("work/")}>projects on this site</a> are that work done in public, with the diagrams and the trade-offs attached.
+      </p>
+      <p data-reveal>
+        I am open to remote cloud infrastructure, DevOps, and cloud support roles.
+      </p>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="worked">
+    <div class="sec__head" data-reveal><h2 id="worked" class="label">How the work developed</h2></div>
+    <ul class="jobs">
+      {stages.map((r) => (
+        <li data-reveal>
+          <h3>{r.name}</h3>
+          <span class="jobs__what">{r.what}</span>
+          <p>{r.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="creds">
+    <div class="sec__head" data-reveal><h2 id="creds" class="label">Credentials</h2></div>
+    <ul class="jobs">
+      {credentials.map((r) => (
+        <li data-reveal>
+          <h3>{r.name}</h3>
+          <span class="jobs__what">{r.what}</span>
+          <p>{r.text}{r.link && <> <a class="ul" href={r.link.href}>{r.link.label}</a></>}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="sec" aria-labelledby="stack-title">
+    <div class="wrap sec__head" data-reveal><h2 id="stack-title" class="label">The stack</h2></div>
+    <StackStrip />
+  </section>
+
+  <section class="wrap sec" aria-labelledby="skills">
+    <div class="sec__head" data-reveal><h2 id="skills" class="label">What I work with</h2></div>
+    <dl class="skills">
+      {skills.map((s, i) => (
+        <div data-reveal style={`--d:${(i % 3) * 80}ms`}>
+          <dt>{s.group}</dt>
+          <dd>{s.items}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
