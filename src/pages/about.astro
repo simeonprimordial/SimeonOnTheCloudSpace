@@ -18,8 +18,8 @@ const credentials = [
   { name: "IBM Applied DevOps Engineering", what: "Coursera", text: "Professional certificate covering DevOps practices, automation, and delivery." },
   { name: "DevOps and Software Engineering", what: "Coursera", text: "Professional certificate covering software engineering and DevOps foundations." },
   { name: "AWS Cloud Engineering", what: "BaseStack Academy", text: "Hands-on AWS cloud engineering programme." },
-  { name: "AI Skills Fest 2026", what: "Microsoft", text: "Microsoft AI skills programme." },
-  { name: "AWS AI & ML Scholars – 2026 Challenge Completion", what: "Udacity", text: "AWS AI and machine learning scholarship challenge." },
+  { name: "AI Skills Fest 2026", what: "Microsoft", text: "Microsoft AI skills programme.", link: { href: "https://www.credly.com/badges/5a33379a-4547-4877-bf6e-55617ecfddb4", label: "View credential" } },
+  { name: "AWS AI & ML Scholars – 2026 Challenge Completion", what: "Udacity", text: "AWS AI and machine learning scholarship challenge.", link: { href: "https://cdn.getblueshift.com/bee/images/ed5b8755-0989-4944-9ca5-287bb68e4a22/Challenge%20Completion%20Badge_Light.png", label: "View credential" } },
   { name: "Career Essentials in Generative AI", what: "Microsoft and LinkedIn", text: "Generative AI fundamentals from Microsoft and LinkedIn." },
 ];
 const skills = [
@@ -84,7 +84,7 @@ const skills = [
         <li data-reveal>
           <h3>{r.name}</h3>
           <span class="jobs__what">{r.what}</span>
-          <p>{r.text}{r.link && <> <a class="ul" href={r.link.href}>{r.link.label}</a></>}</p>
+          <p>{r.text}{r.link && <> <a class="ul" href={r.link.href} target="_blank" rel="noopener noreferrer">{r.link.label}</a></>}</p>
         </li>
       ))}
     </ul>
