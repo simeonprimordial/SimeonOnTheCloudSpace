@@ -23,6 +23,8 @@ export const roleLens = [
   { key: "devops", label: "DevOps" },
   { key: "security", label: "Cloud security" },
   { key: "support", label: "Cloud support" },
+  { key: "networking", label: "Networking" },
+  { key: "sec", label: "Security" },
 ] as const;
 
 export const skillChips: { label: string; roles: string[] }[] = [

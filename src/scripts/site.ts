@@ -238,6 +238,10 @@ $$("[data-lens]").forEach((lens) => {
     const rows = items.filter((i) => i.classList.contains("row"));
     const hits = rows.filter((i) => !i.classList.contains("is-out")).length;
     if (count) count.textContent = role === "all" ? "" : `${hits} of ${rows.length} ${noun}`;
+    const hasHits = items.some((i) => !i.classList.contains("is-out"));
+    lens.closest("section")?.querySelectorAll<HTMLElement>("[data-lens-empty]").forEach((empty) => {
+      empty.hidden = hasHits;
+    });
   };
   buttons.forEach((b) => b.addEventListener("click", () => apply(b.dataset.role!)));
 });
