@@ -195,6 +195,9 @@ button { font: inherit; color: inherit; }
 .lens__group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .lens .pill { padding: 0.75rem 1.25rem; font-size: 0.92rem; }
 .lens__count { color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.lens-empty { margin: 0; padding: clamp(2.4rem, 5vw, 3.6rem) 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 1.05rem; }
+.lens-empty[hidden] { display: none; }
+.rows:not(:has(> .row:not(.is-out))), .tiles:not(:has(> .ptile:not(.is-out))) { display: none; }
 
 /* project rows */
 .rows { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
