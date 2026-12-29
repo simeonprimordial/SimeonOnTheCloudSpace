@@ -12,11 +12,15 @@ const stages = [
 ];
 const credentials = [
   { name: "Azure Fundamentals", what: "AZ-900", text: "Microsoft Certified: Azure Fundamentals.", link: { href: "https://learn.microsoft.com/api/credentials/share/en-us/simeonsiaka-3989/1730903EA8456D7?sharingId=260905CFA4591FAD", label: "View credential" } },
-  { name: "AWS Cloud Solutions Architect", what: "Coursera", text: "Professional certificate covering AWS architecture, networking, and resilient design." },
+  { name: "AWS Cloud Solutions Architect", what: "Coursera", text: "Professional certificate covering AWS architecture, networking, and resilient design.", link: { href: "https://www.coursera.org/account/accomplishments/professional-cert/89J7DQ5NSWX6", label: "View credential" } },
   { name: "AWS Cloud Support Associate", what: "Coursera", text: "Professional certificate covering troubleshooting, operations, and customer-facing cloud support." },
   { name: "Microsoft Cloud Support Associate", what: "Coursera", text: "Professional certificate covering Microsoft cloud support and operations." },
   { name: "IBM Applied DevOps Engineering", what: "Coursera", text: "Professional certificate covering DevOps practices, automation, and delivery." },
   { name: "DevOps and Software Engineering", what: "Coursera", text: "Professional certificate covering software engineering and DevOps foundations." },
+  { name: "AWS Cloud Engineering", what: "BaseStack Academy", text: "Hands-on AWS cloud engineering programme." },
+  { name: "AI Skills Fest 2026", what: "Microsoft", text: "Microsoft AI skills programme.", link: { href: "https://www.credly.com/badges/5a33379a-4547-4877-bf6e-55617ecfddb4", label: "View credential" } },
+  { name: "AWS AI & ML Scholars – 2026 Challenge Completion", what: "Udacity", text: "AWS AI and machine learning scholarship challenge." },
+  { name: "Career Essentials in Generative AI", what: "Microsoft and LinkedIn", text: "Generative AI fundamentals from Microsoft and LinkedIn." },
 ];
 const skills = [
   { group: "Cloud architecture", items: "AWS networking, load balancing, Auto Scaling, serverless paths, and failure-domain design across Availability Zones and regions." },
@@ -36,26 +40,25 @@ const skills = [
     <div class="about__side" data-reveal>
       <Portrait class="about__portrait" />
       <dl class="glance">
-        <div><dt>Role</dt><dd>Cloud &amp; DevOps</dd></div>
+        <div><dt>Role</dt><dd>Cloud &amp; Network</dd></div>
         <div><dt>Based in</dt><dd>Nigeria</dd></div>
-        <div><dt>Open to</dt><dd>Remote roles</dd></div>
+        <div><dt>Open to</dt><dd>Remote &amp; hybrid roles</dd></div>
         <div><dt>Degree</dt><dd>BSc Physics</dd></div>
       </dl>
     </div>
     <div class="about__body">
       <p class="about__lead" data-reveal>
-        I'm a cloud infrastructure engineer in Nigeria. My degree is in physics, and the habit it leaves you with,
-        not trusting a result until you know how it was produced, turns out to be most of the job.
+        I'm a cloud and network engineer in Nigeria. My degree is in physics, and the habit it leaves you with, not trusting a result until you know how it was produced, turns out to be most of the job.
       </p>
       <p data-reveal>
-        These days I work with AWS, Terraform, Linux, Docker, and GitHub Actions, building the networks, compute, identity, and delivery paths that sit under an application.
+        Day to day I work in network security: troubleshooting, monitoring, and keeping the paths traffic takes reliable and locked down. In the cloud I use AWS, Terraform, Linux, Docker, and GitHub Actions to build the networks, compute, identity, and delivery paths that sit under an application.
       </p>
       <p data-reveal>
-        The work I care about is operational: private subnets, least-privilege roles, health checks, and a deployment that does not depend on a long-lived access key sitting in a repository secret.
+        The work I care about is operational: segmented networks, private subnets, least-privilege roles, health checks, and a deployment that doesn't depend on a long-lived access key sitting in a repository secret.
         The <a class="ul" href={url("work/")}>projects on this site</a> are that work done in public, with the diagrams and the trade-offs attached.
       </p>
       <p data-reveal>
-        I am open to remote cloud infrastructure, DevOps, and cloud support roles.
+        I'm open to remote and hybrid roles in cloud infrastructure, networking, and security.
       </p>
     </div>
   </section>
@@ -80,7 +83,7 @@ const skills = [
         <li data-reveal>
           <h3>{r.name}</h3>
           <span class="jobs__what">{r.what}</span>
-          <p>{r.text}{r.link && <> <a class="ul" href={r.link.href}>{r.link.label}</a></>}</p>
+          <p>{r.text}{r.link && <> <a class="ul" href={r.link.href} target="_blank" rel="noopener noreferrer">{r.link.label}</a></>}</p>
         </li>
       ))}
     </ul>
